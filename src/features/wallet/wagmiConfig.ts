@@ -4,7 +4,7 @@ import { allNetworks, findNetworkOrThrow } from '../network/networks';
 import appConfig from "../../utils/config";
 import { safe } from 'wagmi/connectors';
 import { getPublicClient, GetPublicClientReturnType } from "wagmi/actions"
-import { Address, createWalletClient } from "viem";
+import { Address, createWalletClient, http } from "viem";
 
 import { createAppKit } from '@reown/appkit/react'
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
@@ -214,8 +214,14 @@ const wagmiAdapter = new WagmiAdapter({
   }
 })
 
-// @ts-ignore
-// wagmiAdapter.wagmiConfig._internal.transports = appTransports;
+// AppKit builds each transport as fallback([superfluidRpc, rpc.walletconnect.org]).
+// viem only calls the second URL after the first throws, and those calls are billed
+// on the same Reown project that WalletConnect pairing uses. The client factory
+// closes over this map, so replace each entry in place before any client is created.
+const transports = wagmiAdapter.wagmiConfig._internal.transports;
+for (const network of allNetworks) {
+  transports[network.id] = http(network.rpcUrls.superfluid.http[0]);
+}
 
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
