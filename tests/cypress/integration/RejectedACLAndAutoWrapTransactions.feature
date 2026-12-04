@@ -6,7 +6,8 @@ Feature: ACL and Auto-Wrap related rejected test cases
 
   @platformNeeded
   Scenario: Auto-Wrap page: Adding auto-wrap for a token (no permissions set)
-    Given "Auto-Wrap Page" is open with "john" connected on "selected network"
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And "Auto-Wrap Page" is open with "john" connected on "selected network"
     And User clicks on the add token button
     And User selects "selected network" as the network for the auto-wrap
     And User selects "TokenOnex" as the super token to use for auto-wrap or vesting
@@ -15,7 +16,8 @@ Feature: ACL and Auto-Wrap related rejected test cases
 
   @platformNeeded
   Scenario: Auto-Wrap page: Adding auto-wrap for a token which already has ACL allowance
-    Given "Auto-Wrap Page" is open with "john" connected on "selected network"
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And "Auto-Wrap Page" is open with "john" connected on "selected network"
     And User clicks on the add token button
     And User selects "selected network" as the network for the auto-wrap
     And User selects "TokenThreex" as the super token to use for auto-wrap or vesting
@@ -24,7 +26,8 @@ Feature: ACL and Auto-Wrap related rejected test cases
 
   @platformNeeded
   Scenario: Auto-Wrap page: Enabling auto-wrap for a token which has ACL allowance from the table
-    Given "Auto-Wrap Page" is open with "john" connected on "selected network"
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And "Auto-Wrap Page" is open with "john" connected on "selected network"
     And User clicks on the "TokenThreex" enable button in the auto-wrap table on "selected network"
     And User clicks the Allowance button for the auto-wrap
     Then Transaction rejected error is shown for auto-wrap or vesting transaction
@@ -37,7 +40,8 @@ Feature: ACL and Auto-Wrap related rejected test cases
 
   @playformNeeded
   Scenario: Vesting page: Enabling Auto-wrap from the permissions table for a user who has not set it up
-    Given HDWallet transactions are rejected
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And HDWallet transactions are rejected
     And Transactional account john is connected to the dashboard on selected network
     And User clicks on the "vesting" navigation button
     Then User opens "TokenOnex" permission table row
@@ -49,7 +53,8 @@ Feature: ACL and Auto-Wrap related rejected test cases
 
   @playformNeeded
   Scenario: Vesting page: Auto-wrap in the permissions table for a user who has already given ACL permissions
-    Given HDWallet transactions are rejected
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And HDWallet transactions are rejected
     And Transactional account john is connected to the dashboard on selected network
     And User clicks on the "vesting" navigation button
     Then User opens "TokenThreex" permission table row

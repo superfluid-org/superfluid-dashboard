@@ -1,4 +1,5 @@
 import { Address, Hex } from "viem";
+import { isWrapPausedOnChain } from "../tokenWrapping/optimismWrapPause";
 
 /**
  * Minimal fetch client for the Clear Macro relay provider
@@ -146,6 +147,9 @@ export function chainSupportsPermit2(
   capabilities: RelayCapabilities,
   chainId: number
 ): boolean {
+  // Pay-with-USDC wraps USDC into USDCx, so it is off while wrapping is paused.
+  // The executor then degrades a persisted USDC choice to usdcx-direct.
+  if (isWrapPausedOnChain(chainId)) return false;
   return (
     capabilities.chains
       .find((chain) => chain.chainId === chainId)

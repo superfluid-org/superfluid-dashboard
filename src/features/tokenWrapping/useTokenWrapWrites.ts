@@ -3,6 +3,10 @@ import { superTokenAbi } from "@sfpro/sdk/abi";
 import { Address, erc20Abi } from "viem";
 import { ViemFeeOverrides } from "../transactions/viemFeeOverrides";
 import { useSuperfluidWriteContract } from "../transactions/useSuperfluidWriteContract";
+import {
+  isWrapPausedOnChain,
+  WRAP_PAUSED_MESSAGE,
+} from "./optimismWrapPause";
 
 interface TokenApproveArgs {
   chainId: number;
@@ -58,6 +62,10 @@ export function useTokenWrap() {
 
   const wrap = useCallback(
     (arg: TokenWrapArgs) => {
+      // Backstop behind the disabled Wrap UI: never send a wrap on a paused chain.
+      if (isWrapPausedOnChain(arg.chainId)) {
+        return Promise.reject(new Error(WRAP_PAUSED_MESSAGE));
+      }
       // Branch into separate `write` calls so each gets a single
       // functionName/args pair for the ABI-driven inference to check.
       const common = {

@@ -26,7 +26,8 @@ Feature: Transactional rejected test cases
     And Transaction rejected error is shown
 
   Scenario: Wrapping network native tokens on selected network
-    Given Transactional account john is connected to the dashboard on selected network
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And Transactional account john is connected to the dashboard on selected network
     And User clicks on the "wrap-unwrap" navigation button
     And User wraps the "0.001" of the selected token
     And Transaction dialog for selected network is shown wrapping 0.01 TokenGas
@@ -41,7 +42,8 @@ Feature: Transactional rejected test cases
     And Transaction rejected error is shown
 
   Scenario: Wrapping normal underlying tokens on selected network
-    Given Transactional account john is connected to the dashboard on selected network
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And Transactional account john is connected to the dashboard on selected network
     And User clicks on the "wrap-unwrap" navigation button
     And User opens the token selection in the wrap page
     And User chooses "TokenTwo" to wrap
@@ -61,7 +63,8 @@ Feature: Transactional rejected test cases
     And Transaction rejected error is shown
 
   Scenario: Giving approval to tokens on selected network
-    Given Transactional account john is connected to the dashboard on selected network
+    Given The test case is skipped on Optimism while wrapping there is paused
+    And Transactional account john is connected to the dashboard on selected network
     And User clicks on the "wrap-unwrap" navigation button
     And User opens the token selection in the wrap page
     And User chooses "TokenOne" to wrap
