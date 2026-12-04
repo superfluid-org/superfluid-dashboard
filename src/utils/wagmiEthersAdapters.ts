@@ -7,6 +7,7 @@ import { providers } from "ethers";
 import { Client, Chain, Transport, Account } from "viem";
 import { useMemo } from "react";
 import FallbackProvider from "../libs/ethers-fallback-provider/FallbackProvider";
+import { DEFAULT_TIMEOUT } from "../libs/ethers-fallback-provider/FallbackProvider/FallbackProvider";
 import { useAccount } from "@/hooks/useAccount";
 import { useQuery } from "@tanstack/react-query";
 
@@ -19,15 +20,32 @@ export function publicClientToProvider(client: Client<Transport, Chain>) {
     name: chain.name,
     ensAddress: chain.contracts?.ensRegistry?.address,
   }
-  if (transport.type === 'fallback')
-    return new FallbackProvider(
-      (transport.transports as ReturnType<Transport>[]).map(
-        ({ value }) => {
-          return new providers.JsonRpcProvider(value?.url, network);
-        },
+  if (transport.type === 'fallback') {
+    // Reown AppKit builds each chain's transport as [ours, Reown's RPC, ...]. viem only
+    // falls back to Reown on errors, but the FallbackProvider below sends eth_chainId to
+    // every URL up front, which burns the shared Reown project's RPC quota on every page load.
+    const allUrls = [
+      ...new Set(
+        (transport.transports as ReturnType<Transport>[])
+          .map(({ value }) => value?.url as string | undefined)
+          .filter((url): url is string => !!url),
       ),
-    )
-  return new providers.JsonRpcProvider(transport.url, network)
+    ]
+    const ownUrls = allUrls.filter((url) => !isReownRpcUrl(url))
+    const urls = ownUrls.length > 0 ? ownUrls : allUrls
+    // Keep the 3 s per-request bound the FallbackProvider applied (ethers defaults to 120 s).
+    if (urls.length === 1) return new providers.JsonRpcProvider({ url: urls[0], timeout: DEFAULT_TIMEOUT }, network)
+    return new FallbackProvider(urls.map((url) => new providers.JsonRpcProvider(url, network)))
+  }
+  return new providers.JsonRpcProvider({ url: transport.url, timeout: DEFAULT_TIMEOUT }, network)
+}
+
+const isReownRpcUrl = (url: string) => {
+  try {
+    return new URL(url).host === "rpc.walletconnect.org"
+  } catch {
+    return false
+  }
 }
 
 /** Hook to convert a viem Client to an ethers.js Provider. */
