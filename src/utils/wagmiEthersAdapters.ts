@@ -37,7 +37,7 @@ export function publicClientToProvider(client: Client<Transport, Chain>) {
     if (urls.length === 1) return new providers.JsonRpcProvider({ url: urls[0], timeout: DEFAULT_TIMEOUT }, network)
     return new FallbackProvider(urls.map((url) => new providers.JsonRpcProvider(url, network)))
   }
-  return new providers.JsonRpcProvider(transport.url, network)
+  return new providers.JsonRpcProvider({ url: transport.url, timeout: DEFAULT_TIMEOUT }, network)
 }
 
 const isReownRpcUrl = (url: string) => {
