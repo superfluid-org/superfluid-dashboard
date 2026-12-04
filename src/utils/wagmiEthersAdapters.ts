@@ -19,15 +19,31 @@ export function publicClientToProvider(client: Client<Transport, Chain>) {
     name: chain.name,
     ensAddress: chain.contracts?.ensRegistry?.address,
   }
-  if (transport.type === 'fallback')
-    return new FallbackProvider(
-      (transport.transports as ReturnType<Transport>[]).map(
-        ({ value }) => {
-          return new providers.JsonRpcProvider(value?.url, network);
-        },
+  if (transport.type === 'fallback') {
+    // Reown AppKit builds each chain's transport as [ours, Reown's RPC, ...]. viem only
+    // falls back to Reown on errors, but the FallbackProvider below sends eth_chainId to
+    // every URL up front, which burns the shared Reown project's RPC quota on every page load.
+    const allUrls = [
+      ...new Set(
+        (transport.transports as ReturnType<Transport>[])
+          .map(({ value }) => value?.url as string | undefined)
+          .filter((url): url is string => !!url),
       ),
-    )
+    ]
+    const ownUrls = allUrls.filter((url) => !isReownRpcUrl(url))
+    const urls = ownUrls.length > 0 ? ownUrls : allUrls
+    if (urls.length === 1) return new providers.JsonRpcProvider(urls[0], network)
+    return new FallbackProvider(urls.map((url) => new providers.JsonRpcProvider(url, network)))
+  }
   return new providers.JsonRpcProvider(transport.url, network)
+}
+
+const isReownRpcUrl = (url: string) => {
+  try {
+    return new URL(url).host === "rpc.walletconnect.org"
+  } catch {
+    return false
+  }
 }
 
 /** Hook to convert a viem Client to an ethers.js Provider. */
