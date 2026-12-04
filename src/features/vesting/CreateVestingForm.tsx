@@ -27,6 +27,7 @@ import {
 import { inputPropsForEtherAmount } from "../../utils/inputPropsForEtherAmount";
 import TooltipWithIcon from "../common/TooltipWithIcon";
 import { useExpectedNetwork } from "../network/ExpectedNetworkContext";
+import { isWrapPausedOnChain } from "../tokenWrapping/optimismWrapPause";
 import { getSuperTokenType } from "../redux/endpoints/adHocSubgraphEndpoints";
 import AddressSearch from "../send/AddressSearch";
 import {
@@ -82,6 +83,7 @@ const CreateVestingForm = memo(function CreateVestingForm(props: {
 
   const queryAutoWrap =
     network.autoWrap &&
+    !isWrapPausedOnChain(network.id) &&
     visibleAddress &&
     token &&
     getSuperTokenType({

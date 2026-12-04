@@ -432,6 +432,18 @@ Then(
   }
 );
 
+// Wrapping and new Auto-Wrap setups are temporarily paused on Optimism
+// (src/features/tokenWrapping/optimismWrapPause.ts). Remove this step and its uses once
+// the pause is lifted.
+Given(
+  /^The test case is skipped on Optimism while wrapping there is paused$/,
+  function () {
+    if (Cypress.env('network') === 'optimism') {
+      this.skip();
+    }
+  }
+);
+
 Given(
   /^The test case is skipped if the platform is not deployed on the network$/,
   function () {

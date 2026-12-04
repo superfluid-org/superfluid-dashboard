@@ -1,6 +1,6 @@
 import { FC, memo, useMemo } from "react";
 import { Network, networkDefinition } from "../../network/networks";
-import { Button, Stack, Step, StepLabel, Stepper } from "@mui/material";
+import { Alert, Button, Stack, Step, StepLabel, Stepper } from "@mui/material";
 import AutoWrapStrategyTransactionButton from "../transactionButtons/AutoWrapStrategyTransactionButton";
 import AutoWrapAllowanceTransactionButton from "../transactionButtons/AutoWrapAllowanceTransactionButton";
 import { useVisibleAddress } from "../../wallet/VisibleAddressContext";
@@ -8,6 +8,10 @@ import { SuperTokenMinimal, TokenType } from "../../redux/endpoints/tokenTypes";
 import useActiveAutoWrap from "../useActiveAutoWrap";
 import ConnectionBoundaryButton from "../../transactionBoundary/ConnectionBoundaryButton";
 import { useTokenQuery } from "../../../hooks/useTokenQuery";
+import {
+  AUTO_WRAP_PAUSED_MESSAGE,
+  isWrapPausedOnChain,
+} from "../../tokenWrapping/optimismWrapPause";
 
 const AutoWrapEnableDialogContentSection: FC<{
   closeEnableAutoWrapDialog: () => void;
@@ -48,6 +52,8 @@ const AutoWrapEnableDialogContentSection: FC<{
     }
   }, [isActiveAutoWrapSchedule, isAutoWrapAllowanceSufficient]);
 
+  const isAutoWrapPaused = isWrapPausedOnChain(network.id);
+
   const autoWrapSteps = [
     { label: "Auto-Wrap" },
     { label: "Allowance" },
@@ -62,6 +68,11 @@ const AutoWrapEnableDialogContentSection: FC<{
           </Step>
         ))}
       </Stepper>
+      {isAutoWrapPaused && activeStep < 2 && (
+        <Alert data-cy="auto-wrap-paused-alert" severity="warning">
+          {AUTO_WRAP_PAUSED_MESSAGE}
+        </Alert>
+      )}
       <ConnectionBoundaryButton
         impersonationTitle={"Stop viewing"}
         changeNetworkTitle={"Change Network"}
@@ -79,7 +90,7 @@ const AutoWrapEnableDialogContentSection: FC<{
             <AutoWrapStrategyTransactionButton
               token={token}
               isVisible={activeStep == 0}
-              isDisabled={isAutoWrapLoading}
+              isDisabled={isAutoWrapLoading || isAutoWrapPaused}
               network={network}
             />
           )
@@ -102,7 +113,7 @@ const AutoWrapEnableDialogContentSection: FC<{
             <AutoWrapAllowanceTransactionButton
               token={token}
               isVisible={activeStep == 1}
-              isDisabled={isAutoWrapLoading}
+              isDisabled={isAutoWrapLoading || isAutoWrapPaused}
               network={network}
             />
           )

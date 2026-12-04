@@ -60,6 +60,10 @@ const config = {
   // Kill switch for the Clear Macro gasless relay. Unset = enabled.
   isClearMacroDisabled:
     process.env.NEXT_PUBLIC_DISABLE_CLEAR_MACRO === "true",
+  // Temporary pause on wrapping into Optimism Super Tokens (see
+  // features/tokenWrapping/optimismWrapPause.ts). Unset = paused.
+  isOptimismWrapPauseLifted:
+    process.env.NEXT_PUBLIC_LIFT_OPTIMISM_WRAP_PAUSE === "true",
 } as const;
 
 export default Object.freeze(config);
