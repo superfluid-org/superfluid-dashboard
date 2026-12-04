@@ -4,6 +4,10 @@ import { Address, erc20Abi, maxUint256 } from "viem";
 import { ViemFeeOverrides } from "../transactions/viemFeeOverrides";
 import { allNetworks, findNetworkOrThrow } from "../network/networks";
 import { useSuperfluidWriteContract } from "../transactions/useSuperfluidWriteContract";
+import {
+  AUTO_WRAP_PAUSED_MESSAGE,
+  isWrapPausedOnChain,
+} from "../tokenWrapping/optimismWrapPause";
 
 /** Wrap schedules are open-ended; the manager just wants a far-future expiry (year 2065). */
 const WRAP_SCHEDULE_EXPIRY = 3000000000n;
@@ -20,7 +24,11 @@ interface EnableAutoWrapArgs {
  * Resolved inside the write builder so an unsupported chain surfaces through `result`
  * (dialog) instead of a render-time `!` bang.
  */
-function getAutoWrapOrThrow(chainId: number) {
+function getAutoWrapOrThrow(chainId: number, { isSetup }: { isSetup: boolean }) {
+  // Backstop behind the disabled setup buttons (AutoWrapEnableDialogContentSection).
+  if (isSetup && isWrapPausedOnChain(chainId)) {
+    throw new Error(AUTO_WRAP_PAUSED_MESSAGE);
+  }
   const network = findNetworkOrThrow(allNetworks, chainId);
   if (!network.autoWrap) {
     throw new Error(`Auto-Wrap is not supported on ${network.name}.`);
@@ -38,7 +46,7 @@ export function useEnableAutoWrap() {
   const enableAutoWrap = useCallback(
     (arg: EnableAutoWrapArgs) =>
       write(() => {
-        const autoWrap = getAutoWrapOrThrow(arg.chainId);
+        const autoWrap = getAutoWrapOrThrow(arg.chainId, { isSetup: true });
         return {
           chainId: arg.chainId,
           abi: autoWrapManagerAbi,
@@ -80,7 +88,7 @@ export function useApproveAutoWrapAllowance() {
   const approveAllowance = useCallback(
     (arg: AutoWrapAllowanceArgs) =>
       write(() => {
-        const autoWrap = getAutoWrapOrThrow(arg.chainId);
+        const autoWrap = getAutoWrapOrThrow(arg.chainId, { isSetup: true });
         return {
           chainId: arg.chainId,
           abi: erc20Abi,
@@ -108,7 +116,8 @@ export function useDisableAutoWrap() {
   const disableAutoWrap = useCallback(
     (arg: AutoWrapAllowanceArgs) =>
       write(() => {
-        const autoWrap = getAutoWrapOrThrow(arg.chainId);
+        // Never paused: revoking the allowance is how users stop keeper-run wraps.
+        const autoWrap = getAutoWrapOrThrow(arg.chainId, { isSetup: false });
         return {
           chainId: arg.chainId,
           abi: erc20Abi,

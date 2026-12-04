@@ -19,6 +19,10 @@ import useFeaturedTokens from "./useFeaturedTokens";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { isAddress } from "viem";
+import {
+  isOptimismWrapPauseActive,
+  isWrapPausedOnChain,
+} from "../tokenWrapping/optimismWrapPause";
 
 const LiFiWidget = dynamic(
   () => import("@lifi/widget").then((mod) => mod.LiFiWidget),
@@ -36,7 +40,14 @@ export function LiFiWidgetManager() {
   const theme = useTheme();
   const router = useRouter();
   const { isEOA } = useVisibleAddress();
-  const { availableMainNetworks } = useAvailableNetworks();
+  const { availableMainNetworks: availableNetworks } = useAvailableNetworks();
+  // Optimism wrap pause: drop Optimism from the widget. The widget
+  // still takes a `?fromChain=10` URL preset, so Reverse Tokens (which would turn it into the
+  // destination) and saved-route resume (Activities) are hidden too, below.
+  const availableMainNetworks = useMemo(
+    () => availableNetworks.filter(({ id }) => !isWrapPausedOnChain(id)),
+    [availableNetworks]
+  );
 
   const { openConnectModal } = useConnectButton();
 
@@ -91,7 +102,13 @@ export function LiFiWidgetManager() {
         allow: availableMainNetworks.map((x) => x.id),
       },
       requiredUI: { toAddress: !isEOA },
-      hiddenUI: { appearance: true },
+      hiddenUI: {
+        appearance: true,
+        ...(isOptimismWrapPauseActive && {
+          reverseTokensButton: true,
+          history: true,
+        }),
+      },
       providers: widgetProviders,
       walletConfig: {
         onConnect() {

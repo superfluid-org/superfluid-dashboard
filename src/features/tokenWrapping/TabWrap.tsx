@@ -1,4 +1,4 @@
-import { Button, Input, Stack, Typography, useTheme } from "@mui/material";
+import { Alert, Button, Input, Stack, Typography, useTheme } from "@mui/material";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { BigNumber, BigNumberish, ethers } from "ethers";
 import { formatEther, formatUnits, parseEther } from "ethers/lib/utils";
@@ -43,6 +43,10 @@ import { useTokenQuery } from "../../hooks/useTokenQuery";
 import { useTokenPairsQuery } from "./useTokenPairsQuery";
 import { ClearMacroRelayOption } from "../clearMacro/ClearMacroRelayOption";
 import { useClearMacroFeeFacts } from "../clearMacro/useClearMacroFeeFacts";
+import {
+  isWrapPausedOnChain,
+  WRAP_PAUSED_MESSAGE,
+} from "./optimismWrapPause";
 
 const underlyingIbAlluoTokenOverrides = [
   // StIbAlluoEth
@@ -156,7 +160,10 @@ export const TabWrap: FC<TabWrapProps> = ({ onSwitchMode }) => {
   const [approveTrigger, approveResult] = useTokenApprove();
   const [wrapTrigger, wrapResult] = useTokenWrap();
 
+  const isWrapPaused = isWrapPausedOnChain(network.id);
+
   const isApproveAllowanceVisible = !!(
+    !isWrapPaused &&
     underlyingToken &&
     tokenPair &&
     !BigNumber.from(amountWei).isZero() &&
@@ -166,6 +173,7 @@ export const TabWrap: FC<TabWrapProps> = ({ onSwitchMode }) => {
   );
 
   const isWrapButtonDisabled =
+    isWrapPaused ||
     !tokenPair ||
     !underlyingToken ||
     !superToken ||
@@ -175,7 +183,7 @@ export const TabWrap: FC<TabWrapProps> = ({ onSwitchMode }) => {
     isAllowanceUnknown;
 
   const relayChipActionKind =
-    isUnderlyingBlockchainNativeAsset || isApproveAllowanceVisible
+    isWrapPaused || isUnderlyingBlockchainNativeAsset || isApproveAllowanceVisible
       ? undefined
       : ("upgrade" as const);
 
@@ -253,6 +261,11 @@ export const TabWrap: FC<TabWrapProps> = ({ onSwitchMode }) => {
     <Stack data-cy={"wrap-screen"} direction="column" sx={{
       alignItems: "center"
     }}>
+      {isWrapPaused && (
+        <Alert data-cy="wrap-paused-alert" severity="warning" sx={{ mb: 2, width: "100%" }}>
+          {WRAP_PAUSED_MESSAGE}
+        </Alert>
+      )}
       <WrapInputCard>
         <Stack direction="row" spacing={2}>
           <Controller
