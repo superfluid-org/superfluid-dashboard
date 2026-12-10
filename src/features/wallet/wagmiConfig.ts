@@ -9,6 +9,7 @@ import { Address, createWalletClient, http } from "viem";
 import { createAppKit } from '@reown/appkit/react'
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
 import { CustomRpcUrlMap } from '@reown/appkit-common'
+import { getOathWallets } from './oathWallet';
 
 const metadata = {
   name: 'Superfluid Dashboard',
@@ -227,6 +228,7 @@ for (const network of allNetworks) {
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
 const _appKit = createAppKit({
+  customWallets: getOathWallets(),
   adapters: [wagmiAdapter],
   networks: allNetworks,
   customRpcUrls,
