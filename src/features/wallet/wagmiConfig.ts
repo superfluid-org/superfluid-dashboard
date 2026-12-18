@@ -19,6 +19,12 @@ const metadata = {
 
 const projectId = appConfig.walletConnectProjectId;
 
+if (!projectId) {
+  throw new Error(
+    "NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is not set. Configure it in the environment (see .env.example)."
+  );
+}
+
 const customRpcUrls = allNetworks.reduce<CustomRpcUrlMap>((acc, x) => {
   const chainId = x.id;
 
@@ -237,7 +243,8 @@ const _appKit = createAppKit({
     email: false,
     onramp: false,
     swaps: false,
-    socials: false
+    socials: false,
+    history: false,
   },
   privacyPolicyUrl: "https://www.superfluid.org/privacy/",
   termsConditionsUrl: "https://superfluid.org/terms-of-use/",

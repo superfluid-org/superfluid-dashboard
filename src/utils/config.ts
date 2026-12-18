@@ -52,8 +52,7 @@ const config = {
     ? segmentWriteKeyForDeployPreview
     : undefined,
   walletConnectProjectId:
-    process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ??
-    "8fcff23b035b115b5c1324ad717589ab",
+    process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim() ?? "",
   allowlistApiUrl:
     process.env.NEXT_PUBLIC_ALLOWLIST_API ??
     "https://allowlist.superfluid.dev",
